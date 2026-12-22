@@ -5,61 +5,108 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>グッズ売上レジ</title>
   <style>
-    body { font-family: sans-serif; max-width: 500px; margin: 0 auto; padding: 14px; background: #f4f6f8; color: #222; }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .header h2 { margin: 0; font-size: 20px; }
-    .reload-btn { padding: 6px 12px; font-size: 13px; background: #fff; border: 1px solid #ccc; border-radius: 6px; cursor: pointer; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .item-btn { padding: 14px 8px; font-size: 15px; background: #fff; border: 1px solid #ccc; border-radius: 8px; cursor: pointer; text-align: center; }
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; max-width: 520px; margin: 0 auto; padding: 12px; background: #f2f4f7; color: #222; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .topbar h2 { margin: 0; font-size: 18px; }
+    .topbar-controls { display: flex; gap: 6px; align-items: center; }
+    .small-btn { padding: 6px 10px; font-size: 12px; font-weight: bold; background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; cursor: pointer; }
+    .small-select { padding: 5px 6px; font-size: 12px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; }
+    .offline-banner { display: none; background: #fff3cd; border: 1px solid #ffecb5; color: #664d03; padding: 10px; border-radius: 8px; margin-bottom: 10px; font-size: 13px; justify-content: space-between; align-items: center; }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
+    .tab-btn { padding: 6px 12px; font-size: 13px; border: 1px solid #cbd5e1; background: #fff; border-radius: 16px; cursor: pointer; white-space: nowrap; }
+    .tab-btn.active { background: #007bff; color: #fff; border-color: #007bff; font-weight: bold; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .item-btn { padding: 12px 8px; font-size: 14px; background: #fff; border: 1px solid #cbd5e1; border-left: 5px solid #007bff; border-radius: 8px; cursor: pointer; text-align: center; }
     .item-btn:active { background: #e6f2ff; }
-    .item-btn:disabled { background: #e9ecef; color: #888; border-color: #ddd; cursor: not-allowed; }
-    .stock-badge { display: inline-block; margin-top: 4px; padding: 2px 8px; font-size: 12px; border-radius: 12px; background: #e8f5e9; color: #2e7d32; font-weight: bold; }
+    .item-btn:disabled { background: #e9ecef; color: #888; border-color: #ddd; border-left-color: #adb5bd; cursor: not-allowed; }
+    .stock-badge { display: inline-block; margin-top: 4px; padding: 2px 8px; font-size: 11px; border-radius: 10px; background: #e8f5e9; color: #2e7d32; font-weight: bold; }
     .stock-low { background: #fff3e0; color: #e65100; }
     .stock-out { background: #ffebee; color: #c62828; }
-    .card { background: #fff; padding: 14px; border-radius: 8px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
-    .row { display: flex; justify-content: space-between; align-items: center; margin: 8px 0; font-size: 15px; }
-    .total { font-size: 22px; font-weight: bold; border-top: 2px solid #333; padding-top: 8px; margin-top: 10px; }
-    .qty-btn { padding: 4px 10px; font-size: 16px; border: 1px solid #ccc; background: #f8f9fa; border-radius: 4px; cursor: pointer; }
-    .quick-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
-    .quick-btn { padding: 8px 2px; font-size: 12px; font-weight: bold; background: #eef2f7; border: 1px solid #cbd5e1; border-radius: 6px; cursor: pointer; }
-    .quick-btn:active { background: #dbeafe; }
-    .submit-btn { width: 100%; padding: 16px; font-size: 18px; font-weight: bold; background: #007bff; color: #fff; border: none; border-radius: 8px; cursor: pointer; }
+    .card { background: #fff; padding: 12px; border-radius: 8px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    .row { display: flex; justify-content: space-between; align-items: center; margin: 6px 0; font-size: 14px; }
+    .total { font-size: 22px; font-weight: bold; border-top: 2px solid #333; padding-top: 8px; margin-top: 8px; }
+    .qty-btn { padding: 3px 9px; font-size: 15px; border: 1px solid #ccc; background: #f8f9fa; border-radius: 4px; cursor: pointer; }
+    .quick-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 6px; }
+    .quick-btn { padding: 8px 2px; font-size: 11px; font-weight: bold; background: #eef2f7; border: 1px solid #cbd5e1; border-radius: 6px; cursor: pointer; }
+    .discount-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 6px; }
+    .submit-btn { width: 100%; padding: 15px; font-size: 17px; font-weight: bold; background: #007bff; color: #fff; border: none; border-radius: 8px; cursor: pointer; }
     .submit-btn:disabled { background: #aaa; }
-    input, select { font-size: 16px; padding: 8px; width: 100%; box-sizing: border-box; margin-top: 4px; border: 1px solid #ccc; border-radius: 6px; }
-    .history-item { border-top: 1px solid #eee; padding: 10px 0; font-size: 13px; }
+    input[type="number"], select.full { font-size: 15px; padding: 8px; width: 100%; margin-top: 4px; border: 1px solid #ccc; border-radius: 6px; }
+    .history-item { border-top: 1px solid #eee; padding: 8px 0; font-size: 12px; }
     .history-item:first-child { border-top: none; }
     .cancel-btn { padding: 4px 10px; font-size: 12px; background: #dc3545; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
-    .cancel-btn:disabled { background: #ccc; cursor: not-allowed; }
+    .cancel-btn:disabled { background: #ccc; }
     .canceled-text { text-decoration: line-through; color: #888; }
+    /* レジ締めモーダル */
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; padding: 12px; overflow-y: auto; }
+    .modal-box { background: #fff; max-width: 480px; margin: 10px auto; padding: 16px; border-radius: 10px; }
+    .denom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+    .denom-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; background: #f8f9fa; padding: 6px 8px; border-radius: 6px; }
+    .denom-row input { width: 64px; margin: 0; padding: 4px; text-align: right; font-size: 14px; }
   </style>
 </head>
 <body>
-  <div class="header">
+  <div class="topbar">
     <h2>グッズ売上レジ</h2>
-    <button class="reload-btn" onclick="loadProducts()">在庫を更新</button>
+    <div class="topbar-controls">
+      <select id="device-select" class="small-select" onchange="saveDevice()">
+        <option value="レジ1">レジ1</option>
+        <option value="レジ2">レジ2</option>
+        <option value="レジ3">レジ3</option>
+      </select>
+      <button class="small-btn" onclick="loadProducts()">在庫更新</button>
+      <button class="small-btn" style="background:#e8f0fe;" onclick="openClosingModal()">レジ締め</button>
+    </div>
   </div>
 
+  <!-- 電波不良時の未送信バナー -->
+  <div class="offline-banner" id="offline-banner">
+    <span id="offline-text">未送信データ: 0件</span>
+    <button class="small-btn" style="background:#ffc107; border-color:#e0a800;" onclick="retryPendingQueue()">今すぐ再送信</button>
+  </div>
+
+  <!-- カテゴリタブ -->
+  <div class="tabs" id="category-tabs"></div>
+
+  <!-- 商品グリッド -->
   <div class="grid" id="product-grid">読み込み中...</div>
 
+  <!-- カート＆割引 -->
   <div class="card">
-    <div id="cart-list">商品を選択してください</div>
+    <div id="cart-list" style="color:#666;">商品を選択してください</div>
+
+    <div style="margin-top: 10px; padding-top: 8px; border-top: 1px dashed #ddd;">
+      <div class="row" style="margin:0; font-size:13px;">
+        <span>割引適用</span>
+        <span id="discount-display" style="color:#d9534f; font-weight:bold;">0円</span>
+      </div>
+      <div class="discount-grid">
+        <button class="quick-btn" onclick="setDiscount(0, '')">割引なし</button>
+        <button class="quick-btn" onclick="setDiscount(500, 'セット割')">セット -500円</button>
+        <button class="quick-btn" onclick="setDiscount(500, '関係者割')">関係者 -500円</button>
+      </div>
+      <input type="number" id="custom-discount" placeholder="任意割引額（円）" oninput="setCustomDiscount()" style="margin-top:6px; font-size:13px; padding:6px;">
+    </div>
+
     <div class="row total">
       <span>合計</span>
       <span id="total-amount">0円</span>
     </div>
   </div>
 
+  <!-- 決済＆お釣り -->
   <div class="card">
-    <label>決済方法
-      <select id="payment-method">
+    <label style="font-size:13px; font-weight:bold;">決済方法
+      <select id="payment-method" class="full">
         <option value="現金">現金</option>
         <option value="PayPay">PayPay</option>
         <option value="クレカ">クレカ</option>
       </select>
     </label>
 
-    <div style="margin-top: 12px;">
-      <label>預かり金（現金の場合）
+    <div style="margin-top: 10px;">
+      <label style="font-size:13px; font-weight:bold;">預かり金（現金の場合）
         <input type="number" id="received-amount" placeholder="0" oninput="updateChange()">
       </label>
       <div class="quick-grid">
@@ -77,69 +124,162 @@
   </div>
 
   <button class="submit-btn" id="submit-btn" onclick="submitSale()">会計確定・送信</button>
-  <p id="status-msg" style="text-align: center; font-weight: bold; min-height: 24px;"></p>
+  <p id="status-msg" style="text-align: center; font-weight: bold; font-size: 13px; min-height: 20px;"></p>
 
+  <!-- 会計履歴 -->
   <div class="card">
-    <h3 style="margin: 0 0 8px 0; font-size: 16px;">直近の会計履歴（ワンタップ取消）</h3>
+    <h3 style="margin: 0 0 6px 0; font-size: 15px;">直近の会計履歴（ワンタップ取消）</h3>
     <div id="history-list" style="color: #666; font-size: 13px;">まだ履歴がありません</div>
+  </div>
+
+  <!-- レジ締めモーダル -->
+  <div class="modal-bg" id="closing-modal">
+    <div class="modal-box">
+      <div class="row" style="margin-top:0;">
+        <h3 style="margin:0;">レジ締め（現金チェック）</h3>
+        <button class="small-btn" onclick="closeClosingModal()">閉じる</button>
+      </div>
+      <div style="font-size:13px; background:#f0f7ff; padding:10px; border-radius:6px; margin-bottom:10px;">
+        <div class="row"><span>対象日</span><strong id="close-date">-</strong></div>
+        <div class="row"><span>本日の総売上（全決済）</span><strong id="close-total-sales">0円</strong></div>
+        <div class="row"><span>本日の現金売上（アプリ集計）</span><strong id="close-cash-sales">0円</strong></div>
+        <div class="row">
+          <span>釣銭準備金（開始時の現金）</span>
+          <input type="number" id="opening-cash" value="30000" style="width:100px; margin:0; padding:4px; text-align:right;" oninput="calcClosing()">
+        </div>
+        <div class="row" style="border-top:1px solid #b6d4fe; padding-top:6px; font-size:15px;">
+          <span>あるべき現金合計</span>
+          <strong id="expected-cash">0円</strong>
+        </div>
+      </div>
+
+      <div style="font-size:13px; font-weight:bold;">手元の現金枚数を入力</div>
+      <div class="denom-grid" id="denom-grid"></div>
+
+      <div style="background:#f8f9fa; padding:10px; border-radius:6px; border:1px solid #dee2e6;">
+        <div class="row"><span>手元の現金合計</span><strong id="actual-cash">0円</strong></div>
+        <div class="row" style="font-size:18px; font-weight:bold;">
+          <span>過不足</span>
+          <span id="cash-diff">0円</span>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
     // ★ここにGASのウェブアプリURLを貼る
-    const GAS_URL = 'https://script.google.com/macros/s/AKfycbwet9nAehoMR2IiEIwYjvU--ngeB1YBHnt9WCZRGNpSjY9NaQHkUFLsI5GHjYRNzGGq/exec';
-    const DEVICE_NAME = 'レジ1';
-    const HISTORY_KEY = 'goods_pos_history_v1';
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbwjG47l3cnDh23xp8R4uW2Y_JyIES6-420EKsGyEN6eOUCwy5HsFNv7YILXKpLNgxO2/exec';
+
+    const HISTORY_KEY = 'goods_pos_history_v2';
+    const QUEUE_KEY = 'goods_pos_pending_v2';
+    const DEVICE_KEY = 'goods_pos_device_v2';
+    const FLOAT_KEY = 'goods_pos_float_v2';
+    const CAT_COLORS = ['#007bff', '#28a745', '#fd7e14', '#6f42c1', '#20c997', '#e83e8c'];
+    const DENOMS = [10000, 5000, 1000, 500, 100, 50, 10, 5, 1];
 
     let products = [];
+    let currentCategory = 'すべて';
     let cart = {};
-    let historyList = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+    let discountAmount = 0;
+    let discountLabel = '';
+    let todayCashSales = 0;
+    let todayTotalSales = 0;
+    let todayStr = '';
 
-    // 商品と在庫をGASから取得
+    let historyList = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+    let pendingQueue = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
+
+    // 端末名・準備金の復元
+    function initSettings() {
+      const savedDev = localStorage.getItem(DEVICE_KEY);
+      if (savedDev) document.getElementById('device-select').value = savedDev;
+      const savedFloat = localStorage.getItem(FLOAT_KEY);
+      if (savedFloat) document.getElementById('opening-cash').value = savedFloat;
+
+      // 金種入力欄を生成
+      const dg = document.getElementById('denom-grid');
+      dg.innerHTML = DENOMS.map(d => `
+        <div class="denom-row">
+          <span>${d.toLocaleString()}円</span>
+          <input type="number" min="0" id="denom-${d}" placeholder="0" oninput="calcClosing()">
+        </div>
+      `).join('');
+    }
+    function saveDevice() {
+      localStorage.setItem(DEVICE_KEY, document.getElementById('device-select').value);
+    }
+    function getDeviceName() {
+      return document.getElementById('device-select').value;
+    }
+
+    // 商品と本日の売上を取得
     async function loadProducts() {
-      const grid = document.getElementById('product-grid');
       const status = document.getElementById('status-msg');
-      status.textContent = '在庫を取得中...';
+      status.textContent = '最新データを取得中...';
       try {
         const res = await fetch(GAS_URL);
         const data = await res.json();
         if (data.status === 'ok') {
           products = data.products;
+          todayCashSales = data.todayCashSales || 0;
+          todayTotalSales = data.todayTotalSales || 0;
+          todayStr = data.todayStr || '';
+          renderCategoryTabs();
           renderProducts();
           status.textContent = '';
         } else {
           throw new Error(data.message);
         }
       } catch (err) {
-        grid.innerHTML = '商品データの読み込みに失敗しました';
-        status.textContent = '読み込みエラー：GASのURLと公開設定を確認してください';
+        status.textContent = '読み込みエラー：通信状況またはGAS設定を確認してください';
         console.error(err);
       }
     }
 
-    // 商品ボタン描画（在庫数・売切ブロック反映）
+    function getCategoryColor(cat) {
+      const cats = [...new Set(products.map(p => p.category))];
+      const idx = cats.indexOf(cat);
+      return CAT_COLORS[idx % CAT_COLORS.length] || '#007bff';
+    }
+
+    function renderCategoryTabs() {
+      const cats = ['すべて', ...new Set(products.map(p => p.category))];
+      const container = document.getElementById('category-tabs');
+      container.innerHTML = cats.map(c => `
+        <button class="tab-btn ${c === currentCategory ? 'active' : ''}" onclick="selectCategory('${c}')">${c}</button>
+      `).join('');
+    }
+
+    function selectCategory(cat) {
+      currentCategory = cat;
+      renderCategoryTabs();
+      renderProducts();
+    }
+
     function renderProducts() {
       const grid = document.getElementById('product-grid');
-      if (products.length === 0) {
-        grid.innerHTML = '商品マスタに商品がありません';
+      const filtered = currentCategory === 'すべて'
+        ? products
+        : products.filter(p => p.category === currentCategory);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '該当する商品がありません';
         return;
       }
       grid.innerHTML = '';
-      products.forEach(p => {
+      filtered.forEach(p => {
         const inCart = cart[p.id] || 0;
         const remain = p.stock - inCart;
         const isOut = remain <= 0;
 
         let badgeClass = 'stock-badge';
         let badgeText = `残り ${remain}`;
-        if (isOut) {
-          badgeClass += ' stock-out';
-          badgeText = '売切';
-        } else if (remain <= 5) {
-          badgeClass += ' stock-low';
-        }
+        if (isOut) { badgeClass += ' stock-out'; badgeText = '売切'; }
+        else if (remain <= 5) { badgeClass += ' stock-low'; }
 
         const btn = document.createElement('button');
         btn.className = 'item-btn';
+        btn.style.borderLeftColor = isOut ? '#adb5bd' : getCategoryColor(p.category);
         btn.disabled = isOut;
         btn.innerHTML = `${p.name}<br><strong>${p.price.toLocaleString()}円</strong><br><span class="${badgeClass}">${badgeText}</span>`;
         btn.onclick = () => addItem(p.id);
@@ -149,9 +289,8 @@
 
     function addItem(id) {
       const p = products.find(x => x.id === id);
-      const current = cart[id] || 0;
-      if (current >= p.stock) return;
-      cart[id] = current + 1;
+      if ((cart[id] || 0) >= p.stock) return;
+      cart[id] = (cart[id] || 0) + 1;
       renderProducts();
       renderCart();
     }
@@ -163,18 +302,36 @@
       renderCart();
     }
 
-    function getTotal() {
+    function setDiscount(amount, label) {
+      discountAmount = amount;
+      discountLabel = label;
+      document.getElementById('custom-discount').value = '';
+      renderCart();
+    }
+
+    function setCustomDiscount() {
+      const val = Number(document.getElementById('custom-discount').value) || 0;
+      discountAmount = val > 0 ? val : 0;
+      discountLabel = val > 0 ? '任意割引' : '';
+      renderCart();
+    }
+
+    function getSubtotal() {
       return Object.entries(cart).reduce((sum, [id, qty]) => {
         const p = products.find(x => x.id === id);
         return sum + (p ? p.price * qty : 0);
       }, 0);
     }
 
+    function getTotal() {
+      return Math.max(0, getSubtotal() - discountAmount);
+    }
+
     function renderCart() {
       const list = document.getElementById('cart-list');
       const entries = Object.entries(cart);
       if (entries.length === 0) {
-        list.innerHTML = '商品を選択してください';
+        list.innerHTML = '<span style="color:#666;">商品を選択してください</span>';
       } else {
         list.innerHTML = entries.map(([id, qty]) => {
           const p = products.find(x => x.id === id);
@@ -187,11 +344,11 @@
           </div>`;
         }).join('');
       }
+      document.getElementById('discount-display').textContent = discountAmount > 0 ? `-${discountAmount.toLocaleString()}円（${discountLabel}）` : '0円';
       document.getElementById('total-amount').textContent = `${getTotal().toLocaleString()}円`;
       updateChange();
     }
 
-    // 預かり金クイック操作
     function setExactAmount() {
       document.getElementById('received-amount').value = getTotal();
       updateChange();
@@ -212,10 +369,21 @@
       document.getElementById('change-amount').textContent = `${change.toLocaleString()}円`;
     }
 
-    // 会計送信
+    // 会計確定・送信（預かり金ガード＆オフライン退避付き）
     async function submitSale() {
       const entries = Object.entries(cart);
       if (entries.length === 0) return alert('商品が選択されていません');
+
+      const paymentMethod = document.getElementById('payment-method').value;
+      const total = getTotal();
+      const received = Number(document.getElementById('received-amount').value) || 0;
+
+      // 預かり金不足ガード
+      if (paymentMethod === '現金' && received < total) {
+        if (!confirm(`預かり金（${received.toLocaleString()}円）が合計（${total.toLocaleString()}円）より少ないです。\nこのまま会計を確定しますか？`)) {
+          return;
+        }
+      }
 
       const btn = document.getElementById('submit-btn');
       const status = document.getElementById('status-msg');
@@ -230,52 +398,105 @@
       const payload = {
         action: 'sale',
         txId: 'TX-' + Date.now(),
-        deviceName: DEVICE_NAME,
-        paymentMethod: document.getElementById('payment-method').value,
+        deviceName: getDeviceName(),
+        paymentMethod: paymentMethod,
+        discount: discountAmount,
+        discountLabel: discountLabel,
         items: items
       };
 
       try {
-        const res = await fetch(GAS_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain' },
-          body: JSON.stringify(payload)
-        });
-        const result = await res.json();
-        if (result.status === 'ok') {
-          status.textContent = `送信完了（${payload.txId}）`;
-
-          // 履歴に保存（最新15件まで）
-          historyList.unshift({
-            txId: payload.txId,
-            time: new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }),
-            paymentMethod: payload.paymentMethod,
-            total: getTotal(),
-            items: items,
-            canceled: false
-          });
-          if (historyList.length > 15) historyList.pop();
-          localStorage.setItem(HISTORY_KEY, JSON.stringify(historyList));
-
-          // カート初期化＆最新在庫を反映
-          cart = {};
-          clearReceived();
-          products = result.products;
-          renderProducts();
-          renderCart();
-          renderHistory();
-        } else {
-          throw new Error(result.message);
-        }
+        const result = await sendToGas(payload);
+        status.textContent = `送信完了（${payload.txId}）`;
+        saveHistory(payload, total);
+        applyServerStats(result);
       } catch (err) {
-        status.textContent = '送信エラー：通信状況を確認してください';
+        // 通信エラー時はローカルに自動退避して次の会計へ進める
+        pendingQueue.push(payload);
+        localStorage.setItem(QUEUE_KEY, JSON.stringify(pendingQueue));
+        updateOfflineBanner();
+        saveHistory(payload, total);
+        status.textContent = '通信エラーのため端末に一時保存しました（後で再送信してください）';
         console.error(err);
       } finally {
+        cart = {};
+        setDiscount(0, '');
+        clearReceived();
+        renderProducts();
+        renderCart();
         btn.disabled = false;
       }
     }
 
-    // 履歴描画
+    async function sendToGas(payload) {
+      const res = await fetch(GAS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify(payload)
+      });
+      const result = await res.json();
+      if (result.status !== 'ok') throw new Error(result.message);
+      return result;
+    }
+
+    function applyServerStats(result) {
+      if (result.products) products = result.products;
+      if (typeof result.todayCashSales === 'number') todayCashSales = result.todayCashSales;
+      if (typeof result.todayTotalSales === 'number') todayTotalSales = result.todayTotalSales;
+      if (result.todayStr) todayStr = result.todayStr;
+      renderProducts();
+    }
+
+    // 未送信キューの管理＆再送信
+    function updateOfflineBanner() {
+      const banner = document.getElementById('offline-banner');
+      if (pendingQueue.length > 0) {
+        banner.style.display = 'flex';
+        document.getElementById('offline-text').textContent = `未送信データ: ${pendingQueue.length}件`;
+      } else {
+        banner.style.display = 'none';
+      }
+    }
+
+    async function retryPendingQueue() {
+      if (pendingQueue.length === 0) return;
+      const status = document.getElementById('status-msg');
+      status.textContent = '未送信データを再送信中...';
+      const remaining = [];
+      let lastResult = null;
+
+      for (const payload of pendingQueue) {
+        try {
+          lastResult = await sendToGas(payload);
+        } catch (err) {
+          remaining.push(payload);
+        }
+      }
+
+      pendingQueue = remaining;
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(pendingQueue));
+      updateOfflineBanner();
+      if (lastResult) applyServerStats(lastResult);
+      status.textContent = remaining.length === 0 ? 'すべての未送信データを送信しました！' : `一部送信失敗（残り${remaining.length}件）`;
+    }
+
+    // 履歴保存・表示・ワンタップ取消
+    function saveHistory(payload, total) {
+      historyList.unshift({
+        txId: payload.txId,
+        time: new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }),
+        paymentMethod: payload.paymentMethod,
+        total: total,
+        discount: payload.discount,
+        discountLabel: payload.discountLabel,
+        items: payload.items,
+        canceled: false
+      });
+      if (historyList.length > 20) historyList.pop();
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(historyList));
+      renderHistory();
+    }
+
     function renderHistory() {
       const container = document.getElementById('history-list');
       if (historyList.length === 0) {
@@ -284,11 +505,12 @@
       }
       container.innerHTML = historyList.map((h, idx) => {
         const summary = h.items.map(i => `${i.name}×${i.qty}`).join(', ');
+        const disc = h.discount > 0 ? ` / 割引-${h.discount}円` : '';
         return `<div class="history-item">
-          <div class="row" style="margin: 0;">
+          <div class="row" style="margin:0;">
             <div class="${h.canceled ? 'canceled-text' : ''}">
               <strong>${h.time}</strong> [${h.paymentMethod}] ${h.total.toLocaleString()}円<br>
-              <span style="color: #555;">${summary}</span>
+              <span style="color:#555;">${summary}${disc}</span>
             </div>
             <button class="cancel-btn" onclick="cancelSale(${idx})" ${h.canceled ? 'disabled' : ''}>
               ${h.canceled ? '取消済' : '取消'}
@@ -298,11 +520,10 @@
       }).join('');
     }
 
-    // ワンタップ取消（マイナス計上）
     async function cancelSale(idx) {
       const target = historyList[idx];
       if (!target || target.canceled) return;
-      if (!confirm(`${target.time} の会計（${target.total.toLocaleString()}円）を取り消しますか？\nスプレッドシートにマイナス計上され、在庫も戻ります。`)) return;
+      if (!confirm(`${target.time} の会計（${target.total.toLocaleString()}円）を取り消しますか？\nマイナス計上され在庫も戻ります。`)) return;
 
       const status = document.getElementById('status-msg');
       status.textContent = '取消処理中...';
@@ -310,35 +531,61 @@
       const payload = {
         action: 'cancel',
         txId: target.txId,
-        deviceName: DEVICE_NAME,
+        deviceName: getDeviceName(),
         paymentMethod: target.paymentMethod,
+        discount: target.discount || 0,
+        discountLabel: target.discountLabel || '',
         items: target.items
       };
 
       try {
-        const res = await fetch(GAS_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain' },
-          body: JSON.stringify(payload)
-        });
-        const result = await res.json();
-        if (result.status === 'ok') {
-          target.canceled = true;
-          localStorage.setItem(HISTORY_KEY, JSON.stringify(historyList));
-          products = result.products;
-          renderProducts();
-          renderHistory();
-          status.textContent = `取消完了（${result.txId}）`;
-        } else {
-          throw new Error(result.message);
-        }
+        const result = await sendToGas(payload);
+        target.canceled = true;
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(historyList));
+        applyServerStats(result);
+        renderHistory();
+        status.textContent = `取消完了（${result.txId}）`;
       } catch (err) {
         status.textContent = '取消エラー：通信状況を確認してください';
-        console.error(err);
       }
     }
 
+    // レジ締めモーダル
+    async function openClosingModal() {
+      document.getElementById('closing-modal').style.display = 'block';
+      await loadProducts(); // 最新の本日の売上を取得
+      document.getElementById('close-date').textContent = todayStr || '-';
+      document.getElementById('close-total-sales').textContent = `${todayTotalSales.toLocaleString()}円`;
+      document.getElementById('close-cash-sales').textContent = `${todayCashSales.toLocaleString()}円`;
+      calcClosing();
+    }
+
+    function closeClosingModal() {
+      document.getElementById('closing-modal').style.display = 'none';
+    }
+
+    function calcClosing() {
+      const opening = Number(document.getElementById('opening-cash').value) || 0;
+      localStorage.setItem(FLOAT_KEY, opening);
+      const expected = opening + todayCashSales;
+      document.getElementById('expected-cash').textContent = `${expected.toLocaleString()}円`;
+
+      let actual = 0;
+      DENOMS.forEach(d => {
+        const count = Number(document.getElementById(`denom-${d}`).value) || 0;
+        actual += d * count;
+      });
+      document.getElementById('actual-cash').textContent = `${actual.toLocaleString()}円`;
+
+      const diff = actual - expected;
+      const diffEl = document.getElementById('cash-diff');
+      diffEl.textContent = (diff > 0 ? '+' : '') + `${diff.toLocaleString()}円`;
+      diffEl.style.color = diff === 0 ? '#2e7d32' : '#d9534f';
+    }
+
     // 初期化
+    initSettings();
+    updateOfflineBanner();
     renderHistory();
     loadProducts();
   </script>
